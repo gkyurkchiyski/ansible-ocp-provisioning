@@ -39,9 +39,9 @@ env:
     user: gcpb
     pass: gcpbauto
     protocol: ftp
-    iso_mount_dir: home/gcpb/rhel96/s390xqcow2
+    iso_mount_dir: rhel96
     iso_os_variant: rhel9.6
-    cfgs_dir: #X
+    cfgs_dir: cfgs
 
 # Section 4 - Red Hat
   redhat:
@@ -55,28 +55,36 @@ env:
   bastion:
     create: True
     vm_name: GCPB-auto1-KVM-bastion
+    install:
+      method: ftp
+      repo_server: 9.40.72.32      # <-- FTP server IP/hostname
+      repo_path: /rhel96          # <-- folder containing BaseOS, AppStream, media.repo
+      ks_file: ks-auto1-bastion.cfg       # <-- Kickstart file in that folder
+      os_variant: rhel9.6         # <-- libvirt OS variant for virt-install
     resources:
-      disk_size: 100
+      disk_size: 80
       ram: 8192
-      swap: 4096
+      swap: 4096 
       vcpu: 4
       vcpu_model_option: "--cpu host"
     networking:
       ip: 9.40.77.103
       internal_ip: 10.90.0.1
-      ipv6: #X
-      mac: #X
+      ipv6: ''
+      mac: ''
       hostname: GCPB-auto1-KVM-bastion
       base_domain: pok.ibm.com
       subnetmask: 255.255.255.0
       gateway: 9.40.77.1
-      ipv6_gateway: #X
-      ipv6_prefix: #X
+      ipv6_gateway: ''
+      ipv6_prefix: ''
       nameserver1: 9.0.0.1
       nameserver2: 9.0.0.2
       forwarder: 8.8.8.8
       interface: enc0
-      interface: enc1
+      interfaces:
+        - enc0
+        - enc1
     access:
       user: root
       pass: redhat
@@ -95,13 +103,15 @@ env:
       base_domain: pok.ibm.com
       subnetmask: 255.255.255.0
       gateway: 9.40.77.1
-      ipv6_gateway: #X
-      ipv6_prefix: #X
+      ipv6_gateway: ''
+      ipv6_prefix: ''
       nameserver1: 9.0.0.1
       nameserver2: 9.0.0.2
       forwarder: 8.8.8.8
       interface: enc0
-      interface: enc1
+      interfaces: 
+        - enc0
+        - enc1
 
 # Section 7 - Bootstrap Node
     nodes:
@@ -112,8 +122,8 @@ env:
         vcpu_model_option: "--cpu host"
         vm_name: GCPB-auto1-bootstrap
         ip: 10.90.0.10
-        ipv6: #X
-        mac: #X
+        ipv6: ''
+        mac: ''
         hostname: GCPB-auto1-bootstrap
 
 # Section 8 - Control Nodes
@@ -122,13 +132,15 @@ env:
         ram: 8192
         vcpu: 4
         vcpu_model_option: "--cpu host"
-        vm_name: GCPB-auto1-KVM-cp1
-      control:
-        disk_size: 100
-        ram: 8192
-        vcpu: 4
-        vcpu_model_option: "--cpu host"
-        vm_name: GCPB-auto1-KVM-cp2
+        vm_name:
+          - GCPB-auto1-KVM-cp1
+          - GCPB-auto1-KVM-cp2
+        ip:
+          - 10.90.0.10
+          - 10.90.0.11
+        hostname:
+          - GCPB-auto1-KVM-cp1
+          - GCPB-auto1-KVM-cp2
 
 # Section 9 - Compute Nodes
       compute:
@@ -136,13 +148,15 @@ env:
         ram: 16384
         vcpu: 4
         vcpu_model_option: "--cpu host"
-        vm_name: GCPB-auto1-KVM-wrk1
-      compute:
-        disk_size: 100
-        ram: 16384
-        vcpu: 4
-        vcpu_model_option: "--cpu host"
-        vm_name: GCPB-auto1-KVM-wrk2
+        vm_name:
+          - GCPB-auto1-KVM-wrk1
+          - GCPB-auto1-KVM-wrk2
+        ip:
+          - 10.90.0.12
+          - 10.90.0.13
+        hostname:
+          - GCPB-auto1-KVM-wrk1
+          - GCPB-auto1-KVM-wrk2
 
 # Section 10 - Infra Nodes
 #      infra:
@@ -178,7 +192,7 @@ env:
   ocp_ssh_key_comment: OpenShift key
   vnet_name: macvtap
   network_mode:
-  use_ipv6: True
+  use_ipv6: False
   use_dhcp: False
   setup_openvpn: False
 

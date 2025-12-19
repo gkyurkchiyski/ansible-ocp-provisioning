@@ -1,0 +1,62 @@
+---
+- name: Ensure libvirt macvtap network exists
+  hosts: kvm_host
+  become: true
+  gather_facts: true
+
+  vars:
+    macvtap_net_name: "{{ env.vnet_name | default('macvtap') }}"
+
+  tasks:
+    - name: Detect interface used for default route (matches 'ip route | head')
+      shell: "ip route show default | awk '{print $5}' | head -n1"
+      register: default_route_iface
+      changed_when: false
+
+    - name: Set parent interface for macvtap (prefer default route interface)
+      set_fact:
+        macvtap_parent_iface: >-
+          {{ (default_route_iface.stdout | trim) if (default_route_iface.stdout | trim | length > 0)
+             else ansible_default_ipv4.interface }}
+
+    - name: Show chosen parent interface
+      debug:
+        msg: "Using parent interface {{ macvtap_parent_iface }} for libvirt network {{ macvtap_net_name }}"
+
+    - name: Check if libvirt network exists
+      command: "virsh net-info {{ macvtap_net_name }}"
+      register: net_info
+      changed_when: false
+      failed_when: false
+
+    - name: Destroy existing network (if running)
+      command: "virsh net-destroy {{ macvtap_net_name }}"
+      when: net_info.rc == 0
+      failed_when: false
+
+    - name: Undefine existing network (to allow changing parent iface)
+      command: "virsh net-undefine {{ macvtap_net_name }}"
+      when: net_info.rc == 0
+      failed_when: false
+
+    - name: Write macvtap network XML (true macvtap direct mode)
+      copy:
+        dest: "/tmp/{{ macvtap_net_name }}.xml"
+        mode: "0644"
+        content: |
+          <network>
+            <name>{{ macvtap_net_name }}</name>
+            <forward mode='bridge'>
+              <interface dev='{{ macvtap_parent_iface }}'/>
+            </forward>
+          </network>
+
+
+    - name: Define macvtap network
+      command: "virsh net-define /tmp/{{ macvtap_net_name }}.xml"
+
+    - name: Start macvtap network
+      command: "virsh net-start {{ macvtap_net_name }}"
+
+    - name: Autostart macvtap network
+      command: "virsh net-autostart {{ macvtap_net_name }}"

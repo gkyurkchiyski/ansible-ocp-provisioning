@@ -1,2 +1,6 @@
 [localhost]
-127.0.0.1 ansible_connection=local ansible_become_password=
+127.0.0.1 ansible_connection=local
+
+[kvm_host]
+GCPB-auto1 ansible_host=9.40.77.101 ansible_user=admin ansible_password=redhat ansible_become=true ansible_become_password=redhat
+

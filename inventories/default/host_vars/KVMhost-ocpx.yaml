@@ -1,14 +1,14 @@
 # Section 1 - KVM Host
 networking:
-  mode: #X Type of network type. Required only when creating LPAR cluster
-  internal_ip: #X Internal IP for the LPAR Required only when booting LPAR cluster with HiperSockets.
+  mode: '' #X Type of network type. Required only when creating LPAR cluster
+  internal_ip: '' #X Internal IP for the LPAR Required only when booting LPAR cluster with HiperSockets.
   hostname: ORION4A-GCPB-auto1
   ip: 9.40.77.101
-  ipv6: #X
+  ipv6: ''
   subnetmask: 255.255.255.0
-  ipv6_prefix: #X
+  ipv6_prefix: ''
   gateway: 9.40.77.1
-  ipv6_gateway: #X
+  ipv6_gateway: ''
   nameserver1: 9.0.0.1
   nameserver2: 9.0.0.2
   device1: enc0

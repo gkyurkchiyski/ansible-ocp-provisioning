@@ -1,10 +1,10 @@
 # Assume we have an existing ftp/http server already
 - name: 4 create bastion
   hosts: kvm_host[0]
-  become: false
+  become: true
   vars_files:
-    - "{{ inventory_dir }}/group_vars/all.yaml"
-    - "{{ inventory_dir }}/host_vars/{{ env.z.lpar1.hostname }}.yaml"
+    - "/home/george/ansible-ocp-provisioning/inventories/default/group_vars/all.yaml"
+    - "/home/george/ansible-ocp-provisioning/inventories/default/host_vars/KVMhost-ocpx.yaml"
   roles:
     - common
     - { role: create_bastion, when: env.bastion.create == True }
